@@ -1,0 +1,13 @@
+# =============================================================================
+# ESP Scale — Home Assistant : rétention du recorder
+# =============================================================================
+# La moyenne de consommation divise le `change` du capteur statistics
+# (scale_statistics.yaml, max_age 14 j) par la durée RÉELLEMENT couverte par son
+# buffer (`age_coverage_ratio`). Au redémarrage de HA, ce buffer est reconstruit
+# depuis le recorder : avec la rétention par défaut de 10 jours, il ne couvre
+# plus que ~10 j sur 14, donc la moyenne glisse sur une fenêtre plus courte.
+#
+# 15 jours = 14 jours de fenêtre + 1 jour de marge (la purge tourne vers 04:12
+# et supprime les états plus vieux que purge_keep_days).
+recorder:
+  purge_keep_days: 15

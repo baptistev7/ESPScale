@@ -1,0 +1,38 @@
+# =============================================================================
+# ESP Scale — Home Assistant : consommation sur 14 jours glissants
+# =============================================================================
+# Kilos consommés sur les 14 derniers jours (cumul `scale_conso_cumulee`, qui ne
+# fait que monter). Sert à la moyenne glissante et aux « jours restants »
+# (templates.yaml). Se remplit depuis le démarrage de HA : redémarrer HA ou
+# recharger les entités statistics après le déploiement.
+#
+# `change` = dernière mesure − plus ancienne mesure du buffer, PAS 14 jours
+# pile : le buffer ne reçoit que ~2 mesures/jour (les réveils de la balance) et
+# il est reconstruit depuis le recorder au redémarrage de HA, qui n'en garde que
+# 10 jours par défaut. La moyenne divise donc par la durée réellement couverte,
+# du début de fenêtre (capteur `datetime_oldest` ci-dessous) à la dernière conso
+# comptée (`input_datetime.scale_conso_last_at`), et non jusqu'à maintenant : le
+# jour en cours n'est mesuré qu'à 18h/19h, l'inclure diluerait la moyenne. Si
+# `max_age` change ici, la fenêtre de la moyenne suit automatiquement.
+sensor:
+  - platform: statistics
+    name: "Scale Conso 14 jours"
+    unique_id: scale_consumption_14d
+    entity_id: sensor.scale_conso_cumulee
+    state_characteristic: change
+    max_age:
+      days: 14
+    sampling_size: 2000
+    precision: 2
+
+  # Timestamp de la plus ancienne mesure du buffer ci-dessus (même source, mêmes
+  # limites : le début de fenêtre est donc identique). Sert à calculer la durée
+  # réellement couverte par la consommation, jusqu'à la dernière conso comptée.
+  - platform: statistics
+    name: "Scale Conso fenêtre début"
+    unique_id: scale_consumption_window_start
+    entity_id: sensor.scale_conso_cumulee
+    state_characteristic: datetime_oldest
+    max_age:
+      days: 14
+    sampling_size: 2000
