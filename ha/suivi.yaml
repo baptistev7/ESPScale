@@ -1,0 +1,29 @@
+# =============================================================================
+# ESP Scale — Home Assistant : début du suivi
+# =============================================================================
+# Date à partir de laquelle la consommation est suivie. La moyenne glissante
+# (templates.yaml) divise par le nombre de jours écoulés depuis cette date,
+# plafonné à 14 : sans elle, les deux premières semaines sous-estimeraient la
+# consommation. À régler une fois (et après chaque remise à zéro de l'historique).
+input_datetime:
+  scale_tracking_start:
+    name: "Début du suivi"
+    has_date: true
+    has_time: false
+
+  # Date et heure du dernier remplissage enregistré (écrit par « Scale -
+  # Remplissage » : évite d'enregistrer deux fois le même).
+  scale_last_refill_at:
+    name: "Dernier remplissage : date"
+    has_date: true
+    has_time: true
+
+  # Date et heure de la dernière consommation comptée (écrit par « Scale -
+  # Accumuler conso + valeur »). Borne la fin de la fenêtre de la moyenne : la
+  # balance ne mesure qu'à 18h/19h, donc entre deux mesures la consommation du
+  # jour en cours n'est pas encore connue — la compter comme un jour plein
+  # fausserait la moyenne vers le bas.
+  scale_conso_last_at:
+    name: "Dernière conso enregistrée"
+    has_date: true
+    has_time: true
